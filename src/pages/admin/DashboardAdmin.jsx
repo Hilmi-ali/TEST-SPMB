@@ -163,6 +163,7 @@ export default function DashboardAdmin() {
               borderRadius: "8px",
               background: "#2563eb",
               display: "flex",
+              border: "1px solid #ffffff",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "16px",
@@ -172,7 +173,12 @@ export default function DashboardAdmin() {
             🎓
           </div>
           <span style={{ fontSize: "15px", fontWeight: 700 }}>
-            SPMB SMK DIPO
+            SPMB TEST <br />
+            <span
+              style={{ color: "#5fff7a", fontWeight: 700, fontSize: "13px" }}
+            >
+              SMK DIPONEGORO
+            </span>
           </span>
         </div>
 
