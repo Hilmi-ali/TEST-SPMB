@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { collection, onSnapshot, doc } from "firebase/firestore";
 import { startExam } from "../../services/adminService";
 import { db } from "../../firebase/config";
-
+import * as XLSX from "xlsx";
 import { finishSession } from "../../services/sessionService";
 
 export default function DashboardAdmin() {
@@ -23,6 +23,7 @@ export default function DashboardAdmin() {
 
   const [starting, setStarting] = useState(false);
   const [activeMenu, setActiveMenu] = useState("Dashboard");
+  const [searchStudent, setSearchStudent] = useState("");
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -114,12 +115,46 @@ export default function DashboardAdmin() {
     if (a.status === "running" && b.status !== "running") {
       return -1;
     }
+
     if (a.status !== "running" && b.status === "running") {
       return 1;
     }
 
     return 0;
   });
+
+  const filteredStudents = sortedStudents.filter((student) => {
+    const keyword = searchStudent.toLowerCase();
+
+    return (
+      student.nama?.toLowerCase().includes(keyword) ||
+      student.asalSmp?.toLowerCase().includes(keyword)
+    );
+  });
+
+  const exportRankingToExcel = () => {
+    if (ranking.length === 0) {
+      alert("Belum ada data ranking");
+      return;
+    }
+
+    const data = ranking.map((student, index) => ({
+      No: index + 1,
+      Nama: student.nama || "-",
+      SMP: student.asalSmp || "-",
+      Nilai: student.score || 0,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Ranking SPMB");
+
+    XLSX.writeFile(
+      workbook,
+      `Ranking_SPMB_${new Date().toLocaleDateString("id-ID")}.xlsx`,
+    );
+  };
 
   return (
     <div
@@ -464,16 +499,44 @@ export default function DashboardAdmin() {
                 boxShadow: "0 1px 3px rgba(0,0,0,.04)",
               }}
             >
-              <h2
+              <div
                 style={{
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  margin: "0 0 16px",
-                  color: "#111827",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "16px",
                 }}
               >
-                Ranking Hasil Tes
-              </h2>
+                <h2
+                  style={{
+                    fontSize: "16px",
+                    fontWeight: 700,
+                    margin: 0,
+                    color: "#111827",
+                  }}
+                >
+                  Ranking Hasil Tes
+                </h2>
+
+                <button
+                  onClick={exportRankingToExcel}
+                  style={{
+                    background: "#16a34a",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "10px",
+                    padding: "10px 16px",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                  }}
+                >
+                  📊 Export Excel
+                </button>
+              </div>
 
               {ranking.length === 0 && (
                 <p style={{ fontSize: "13px", color: "#9ca3af" }}>
@@ -621,18 +684,58 @@ export default function DashboardAdmin() {
           <>
             {" "}
             <div>
-              <h2
+              <div
                 style={{
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  margin: "0 0 14px",
-                  color: "#111827",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "18px",
+                  gap: "12px",
                 }}
               >
-                Monitoring Peserta
-              </h2>
+                <h2
+                  style={{
+                    fontSize: "16px",
+                    fontWeight: 700,
+                    margin: 0,
+                    color: "#111827",
+                  }}
+                >
+                  Monitoring Peserta
+                </h2>
 
-              {sortedStudents.map((student) => {
+                <input
+                  type="text"
+                  placeholder="Cari nama atau asal sekolah..."
+                  value={searchStudent}
+                  onChange={(e) => setSearchStudent(e.target.value)}
+                  style={{
+                    width: "320px",
+                    padding: "12px 16px",
+                    border: "1px solid #d1d5db",
+                    borderRadius: "10px",
+                    outline: "none",
+                    fontSize: "14px",
+                    background: "#fff",
+                  }}
+                />
+              </div>
+
+              {filteredStudents.length === 0 && (
+                <div
+                  style={{
+                    background: "#fff",
+                    padding: "30px",
+                    borderRadius: "12px",
+                    textAlign: "center",
+                    color: "#6b7280",
+                    border: "1px solid #e5e7eb",
+                  }}
+                >
+                  Peserta tidak ditemukan
+                </div>
+              )}
+              {filteredStudents.map((student) => {
                 const statusColor =
                   student.status === "running"
                     ? { bg: "#dcfce7", text: "#16a34a" }
