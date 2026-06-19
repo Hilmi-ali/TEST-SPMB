@@ -6,8 +6,8 @@ import {
   doc,
   getDoc,
   writeBatch,
-  setDoc,
-  updateDoc,
+  // setDoc,
+  // updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
 

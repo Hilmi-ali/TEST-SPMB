@@ -1,7 +1,7 @@
 import { auth, db } from "../firebase/config";
 
 import { signInAnonymously } from "firebase/auth";
-import { assignSession } from "./sessionService";
+// import { assignSession } from "./sessionService";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 export const registerStudent = async (nama, asalSmp) => {
